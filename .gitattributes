@@ -1,0 +1,27 @@
+# Normaliza fins de linha: LF no repositório, independente do SO do dev.
+* text=auto eol=lf
+
+# Binários (nunca converter)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.jar binary
+*.zip binary
+
+# Scripts e Docker sempre LF, senão quebram no CI (Linux)
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+Dockerfile text eol=lf
+*.sql text eol=lf
+
+# Windows
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Evita ruído em diffs e merge conflicts
+package-lock.json merge=binary -diff

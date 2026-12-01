@@ -1,0 +1,51 @@
+# Infra local do Bookmark Manager: PostgreSQL 16 + Redis 7.
+# Uso:  docker compose up -d      (sobe em background)
+#       docker compose ps         (status)
+#       docker compose logs -f    (logs)
+#       docker compose down       (para, mantém os dados)
+#       docker compose down -v    (para e APAGA os dados)
+#
+# Requer um `.env` na raiz (copie de `.env.example`).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bookmark-go-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bookmark_go}
+      POSTGRES_USER: ${POSTGRES_USER:-bookmark}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bookmark}
+      # Garante UTF-8 e ordenação consistente com o Heroku
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bookmark} -d ${POSTGRES_DB:-bookmark_go}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    container_name: bookmark-go-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  postgres-data:
+    name: bookmark-go-postgres-data
+  redis-data:
+    name: bookmark-go-redis-data
